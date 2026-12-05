@@ -4947,7 +4947,7 @@ class StockAnalysisPipeline:
                                 channel_success,
                                 channel_error,
                             )
-        else:
+                    else:
                         logger.warning(f"Unknown notification channel: {channel}")
 
                 has_targeted_channels = bool(channels)
