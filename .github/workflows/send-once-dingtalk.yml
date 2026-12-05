@@ -1,0 +1,28 @@
+name: Send DingTalk Once
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Friday results to DingTalk
+        env:
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os, time, hmac, hashlib, base64, urllib.parse, json, urllib.request
+          webhook = os.environ["DINGTALK_WEBHOOK_URL"]
+          secret = os.environ["DINGTALK_SECRET"]
+          ts = str(round(time.time() * 1000))
+          string_to_sign = ts + "\n" + secret
+          sign = urllib.parse.quote_plus(base64.b64encode(hmac.new(secret.encode(), string_to_sign.encode(), hashlib.sha256).digest()).decode())
+          url = webhook + "&timestamp=" + ts + "&sign=" + sign
+          text = """## \u4e0a\u5468\u4e94\u80a1\u7968\u5206\u6790\u7ed3\u679c\uff082026-12-04\u6536\u76d8\u6570\u636e\uff09\n\n\u4e1c\u65b9\u6d77\u6d0b 002086 \u89c2\u671b 56\u5206 \u770b\u591a\n\u6d77\u6d0b\u738b 002724 \u89c2\u671b 50\u5206 \u9707\u8361\n\u98ce\u534e\u9ad8\u79d1 000636 \u89c2\u671b 48\u5206 \u9707\u8361\n\u4e1c\u5c71\u7cbe\u5bc6 002384 \u89c2\u671b 43\u5206 \u9707\u8361\n\u4e2d\u5609\u535a\u521b 000889 \u51cf\u4ed3 30\u5206 \u770b\u7a7a\n\u79d1\u521b\u534a\u5bfc\u4f53ETF\u534e\u590f 588170 \u672c\u6b21\u5206\u6790\u5931\u8d25\uff0c\u65e0\u7ed3\u679c\n\n\u672c\u6b21\u5206\u6790\u57fa\u4e8e 2026-12-04\u4e0a\u5468\u4e94\u6536\u76d8\u6570\u636e\uff0c\u4ec5\u4f9b\u53c2\u8003\u3002"""
+          payload = {"msgtype": "markdown", "markdown": {"title": "\u80a1\u7968\u5206\u6790\u7ed3\u679c 2026-12-04", "text": text}}
+          req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req) as resp:
+              print(resp.status, resp.read().decode())
+          PY
