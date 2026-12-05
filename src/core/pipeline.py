@@ -4941,7 +4941,7 @@ class StockAnalysisPipeline:
                                                                 channel.value,
                                                                 lambda: self.notifier.send_to_dingtalk(report),
                                     )
-                                non_wechat_success = channel_success or non_wechat_success
+                    non_wechat_success = channel_success or non_wechat_success
                             _record_channel_result(
                                                         channel.value,
                                 channel_success,
