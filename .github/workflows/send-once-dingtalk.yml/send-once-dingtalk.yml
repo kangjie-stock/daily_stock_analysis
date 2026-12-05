@@ -1,0 +1,28 @@
+name: Send DingTalk Once
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Friday results to DingTalk
+        env:
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os, time, hmac, hashlib, base64, urllib.parse, json, urllib.request
+          webhook = os.environ["DINGTALK_WEBHOOK_URL"]
+          secret = os.environ["DINGTALK_SECRET"]
+          ts = str(round(time.time() * 1000))
+          string_to_sign = f"{ts}\n{secret}"
+          sign = urllib.parse.quote_plus(base64.b64encode(hmac.new(secret.encode(), string_to_sign.encode(), hashlib.sha256).digest()).decode())
+          url = f"{webhook}&timestamp={ts}&sign={sign}"
+          text = "## \U0001F4CA \u6BCF\u65E5\u80A1\u7968\u5206\u6790\uFF082026-12-04 \u4E0A\u5468\u4E94\u6536\u76D8\u6570\u636E\uFF09\n\n| \u80A1\u7968 | \u7ED3\u8BBA | \u8BC4\u5206 | \u8D8B\u52BF |\n|---|---|---|---|\n| \u4E1C\u65B9\u6D77\u6D0B 002086 | \u89C2\u671B | 56 | \u770B\u591A |\n| \u6D77\u6D0B\u738B 002724 | \u89C2\u671B | 50 | \u9707\u8361 |\n| \u98CE\u534E\u9AD8\u79D1 000636 | \u89C2\u671B | 48 | \u9707\u8361 |\n| \u4E1C\u5C71\u7CBE\u5BC6 002384 | \u89C2\u671B | 43 | \u9707\u8361 |\n| \u4E2D\u5609\u535A\u521B 000889 | \u51CF\u4ED3 | 30 | \u770B\u7A7A |\n| \u79D1\u521B\u534A\u5BFC\u4F53ETF\u534E\u590F 588170 | \u672C\u6B21\u5206\u6790\u5931\u8D25\uFF0C\u65E0\u7ED3\u679C | - | - |\n\n> \u672C\u6B21\u5206\u6790\u57FA\u4E8E 2026-12-04\uFF08\u4E0A\u5468\u4E94\uFF09\u6536\u76D8\u6570\u636E\uFF0C\u7531 deepseek-v4.1-flash \u6A21\u578B\u751F\u6210\uFF0C\u4EC5\u4F9B\u53C2\u8003\uFF0C\u4E0D\u6784\u6210\u6295\u8D44\u5EFA\u8BAE\u3002"
+          payload = {"msgtype": "markdown", "markdown": {"title": "\u6BCF\u65E5\u80A1\u7968\u5206\u6790 2026-12-04", "text": text}}
+          req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req) as resp:
+              print(resp.status, resp.read().decode())
+          PY
