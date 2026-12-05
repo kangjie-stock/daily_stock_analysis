@@ -1,0 +1,18 @@
+name: Read Report Once
+on:
+  workflow_dispatch:
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download report artifact from run 47562301306
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 47562301306
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+      - name: Print report_20261205.md
+        run: |
+          find artifacts -type f
+          echo "===== report_20261205.md ====="
+          cat artifacts/*/report_20261205.md
