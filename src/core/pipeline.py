@@ -4936,7 +4936,7 @@ class StockAnalysisPipeline:
                             channel_success,
                             channel_error,
                         )
-            elif channel == NotificationChannel.DINGTALK:
+                    elif channel == NotificationChannel.DINGTALK:
                         channel_success, channel_error = _send_channel_safely(
                                                                 channel.value,
                                                                 lambda: self.notifier.send_to_dingtalk(report),
